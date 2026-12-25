@@ -1,0 +1,10 @@
+[project]
+name = "finsoft-local"
+version = "0.4.0"
+description = "Double-entry accounting for a household and its companies, with bank and blockchain feeds"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]

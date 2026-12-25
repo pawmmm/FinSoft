@@ -1,0 +1,38 @@
+# FinSoft on a server: the API and the worker as two containers sharing one data volume.
+# Put the secrets-file key in ./finsoft-secret-key, outside the data volume (docs/deployment.md, Container).
+# First run:  docker compose run --rm api setup               (asks; or  -T api setup --answers - < answers.json)
+#             docker compose run --rm api user add NAME
+#             docker compose up -d
+# Publish only behind a TLS reverse proxy; set FINSOFT_BASE_URL to its https address.
+services:
+  api:
+    build: .
+    image: finsoft:local
+    command: ["serve"]
+    environment:
+      FINSOFT_WORKER: "off"
+      FINSOFT_SECRET_KEY_FILE: /run/secrets/finsoft_secret_key
+      # FINSOFT_BASE_URL: https://finsoft.example.org
+    ports:
+      - "127.0.0.1:8770:8770"
+    volumes:
+      - finsoft-data:/data
+    secrets: [finsoft_secret_key]
+    restart: unless-stopped
+  worker:
+    image: finsoft:local
+    command: ["worker"]
+    environment:
+      FINSOFT_SECRET_KEY_FILE: /run/secrets/finsoft_secret_key
+    volumes:
+      - finsoft-data:/data
+    secrets: [finsoft_secret_key]
+    depends_on: [api]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+volumes:
+  finsoft-data:
+secrets:
+  finsoft_secret_key:
+    file: ./finsoft-secret-key

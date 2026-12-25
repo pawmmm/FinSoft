@@ -1,0 +1,13 @@
+#!/bin/sh
+# FinSoft's commands (docs/deployment.md): ./scripts/finsoft setup, keys set plaid, user add NAME, backup, …
+set -eu
+FINSOFT_REPO=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ ! -x "$FINSOFT_REPO/.venv/bin/python" ]; then
+  printf 'Run scripts/setup.sh first.\n' >&2
+  exit 1
+fi
+export PYTHONPATH="$FINSOFT_REPO/backend"
+# Installation settings (environment variables, see docs/deployment.md) kept with the data, if present.
+FINSOFT_ENV="${FINSOFT_DATA_DIR:-$(dirname "$FINSOFT_REPO")/local-data}/finsoft.env"
+if [ -f "$FINSOFT_ENV" ]; then set -a; . "$FINSOFT_ENV"; set +a; fi
+exec "$FINSOFT_REPO/.venv/bin/python" -m finsoft "$@"
